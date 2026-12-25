@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي اللغة الإنجليزية - اختبار الأسبوع الأول (English Challenge)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 50%, #f0fdf4 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .en-font {
+      font-family: 'Fredoka', 'Segoe UI', sans-serif;
+      direction: ltr;
+      display: inline-block;
+    }
+    .ltr-block {
+      direction: ltr;
+      font-family: 'Fredoka', 'Segoe UI', sans-serif;
+    }
+    .card-shadow {
+      box-shadow: 0 12px 30px -8px rgba(30, 58, 138, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.05);
+    }
+    .btn-bounce {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-bounce:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-bounce:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <!-- Header Bar -->
+  <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-md">
+        🇬🇧
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold text-indigo-900 leading-tight">تحدي اللغة الإنجليزية</h1>
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-500">الأسبوع الأول | 19–25 ديسمبر 2026</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Live Score Badge (hidden on welcome) -->
+      <div id="live-score-badge" class="hidden items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm">
+        <span>⭐</span>
+        <span id="live-score-value">0</span>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="sound-toggle-btn" onclick="toggleSound()" class="btn-bounce flex items-center gap-1 bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm" title="تشغيل/إيقاف الصوت">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-label">الصوت مفعّل</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Progress Bar Container (hidden on welcome & results) -->
+  <div id="progress-container" class="hidden w-full max-w-2xl mx-auto px-4 mb-3">
+    <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+      <span id="section-label" class="bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">القسم 1: اختر المعنى الصحيح</span>
+      <span id="progress-text">سؤال 1 من 18</span>
+    </div>
+    <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-slate-200 shadow-inner">
+      <div id="progress-bar" class="h-full bg-gradient-to-l from-emerald-400 via-teal-400 to-indigo-500 rounded-full transition-all duration-500 ease-out" style="width: 5%;"></div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pb-8 flex flex-col justify-center">
+
+    <!-- SCREEN 1: WELCOME -->
+    <section id="welcome-screen" class="bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 card-shadow border border-white animate-pop text-center">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-orange-400 to-pink-500 text-white text-4xl shadow-lg mb-4 animate-float">
+        🏆
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-black text-indigo-900 mb-2">
+        اختبار الأسبوع الأول
+      </h2>
+      <p class="en-font text-lg sm:text-xl font-bold text-teal-600 mb-3">English Challenge — Week 1</p>
+      <p class="text-sm sm:text-base text-slate-600 font-medium max-w-md mx-auto mb-6 leading-relaxed">
+        أهلاً بك يا بطل! هذا الاختبار التفاعلي يراجع معك كلمات الأسبوع الأول الـ 12 بطريقة ممتعة وسهلة.
+      </p>
+
+      <!-- Sections Preview Badges -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-xs sm:text-sm font-bold">
+        <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 rounded-2xl p-3">
+          <div class="text-xl mb-1">🎯</div>
+          <div>اختر المعنى</div>
+          <div class="text-[11px] font-semibold text-indigo-500 mt-0.5">12 سؤالاً</div>
+        </div>
+        <div class="bg-teal-50 border border-teal-100 text-teal-800 rounded-2xl p-3">
+          <div class="text-xl mb-1">🧩</div>
+          <div>أكمل الجملة</div>
+          <div class="text-[11px] font-semibold text-teal-600 mt-0.5">6 أسئلة</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-100 text-amber-800 rounded-2xl p-3">
+          <div class="text-xl mb-1">✍️</div>
+          <div>تكوين جمل</div>
+          <div class="text-[11px] font-semibold text-amber-600 mt-0.5">3 كلمات</div>
+        </div>
+      </div>
+
+      <!-- Student Name Input -->
+      <div class="max-w-sm mx-auto mb-6 text-right">
+        <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">اسم البطل / البطلة (اختياري):</label>
+        <input
+          type="text"
+          id="student-name"
+          placeholder="مثال: أحمد، سارة..."
+          class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-slate-50 transition-colors"
+        />
+      </div>
+
+      <button
+        onclick="startQuiz()"
+        class="btn-bounce w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white font-black text-lg shadow-lg shadow-indigo-200 cursor-pointer"
+      >
+        ابدأ الاختبار! 🚀
+      </button>
+
+      <!-- Mini tip -->
+      <p class="mt-5 text-xs text-slate-400 font-semibold">
+        💡 اضغط على زر <span class="text-indigo-500 font-bold">🔊 نطق</span> بجانب أي كلمة إنجليزية لسماع نطقها الصحيح.
+      </p>
+    </section>
+
+    <!-- SCREEN 2: QUIZ (Sections 1 & 2) -->
+    <section id="quiz-screen" class="hidden bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-8 card-shadow border border-white">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span id="question-type-tag" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+          🎯 ما معنى هذه الكلمة؟
+        </span>
+        <span id="question-counter-pill" class="text-xs font-bold text-slate-400">1 / 18</span>
+      </div>
+
+      <!-- Prompt Card -->
+      <div id="prompt-box" class="bg-gradient-to-br from-slate-50 to-indigo-50/60 border-2 border-indigo-100 rounded-2xl p-6 text-center mb-5">
+        <p id="prompt-subtitle" class="text-xs sm:text-sm font-bold text-slate-500 mb-2">اختر الإجابة الصحيحة:</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <div id="prompt-text" class="text-3xl sm:text-4xl font-black text-indigo-900">Hungry</div>
+          <button
+            id="prompt-speak-btn"
+            onclick="speakCurrentPrompt()"
+            class="btn-bounce inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-sm font-bold shadow-sm cursor-pointer"
+            title="استمع للنطق"
+          >
+            <span>🔊</span>
+            <span>نطق</span>
+          </button>
+        </div>
+        <p id="prompt-hint" class="hidden mt-3 text-xs sm:text-sm font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl px-3 py-1.5 inline-block"></p>
+      </div>
+
+      <!-- Options Grid -->
+      <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 mb-4 border-2 text-center font-bold animate-pop">
+        <div id="feedback-title" class="text-lg font-black mb-1"></div>
+        <div id="feedback-detail" class="text-sm opacity-90"></div>
+      </div>
+
+      <!-- Next Button -->
+      <div class="flex justify-center">
+        <button
+          id="next-btn"
+          onclick="nextQuestion()"
+          class="hidden btn-bounce w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-base sm:text-lg shadow-lg shadow-emerald-200 cursor-pointer"
+        >
+          السؤال التالي ⬅️
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: WRITING CHALLENGE (Section 3) -->
+    <section id="writing-screen" class="hidden bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-8 card-shadow border border-white animate-pop">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 text-3xl mb-2">
+          ✍️
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-indigo-900">القسم 3: تحدي تكوين الجملة</h2>
+        <p class="text-sm text-slate-600 font-medium mt-1">
+          اكتب جملة بسيطة من عندك باستخدام كل كلمة من الكلمات التالية (يمكنك استخدامها باللغة الإنجليزية).
+        </p>
+      </div>
+
+      <div id="writing-cards-container" class="space-y-4 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <button
+        onclick="finishQuiz()"
+        class="btn-bounce w-full py-4 rounded-2xl bg-gradient-to-l from-amber-500 via-orange-500 to-pink-500 hover:opacity-95 text-white font-black text-lg shadow-lg shadow-orange-200 cursor-pointer"
+      >
+        إنهاء الاختبار وعرض النتيجة 🎉
+      </button>
+    </section>
+
+    <!-- SCREEN 4: RESULTS -->
+    <section id="results-screen" class="hidden bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 card-shadow border border-white animate-pop text-center">
+      <div id="result-badge-icon" class="text-6xl mb-2 animate-float">🌟</div>
+      <h2 id="result-badge-title" class="text-2xl sm:text-3xl font-black text-indigo-900 mb-1">بطل الأسبوع!</h2>
+      <p id="result-student-greeting" class="text-base font-bold text-teal-600 mb-5">أداء رائع جداً!</p>
+
+      <!-- Score Card -->
+      <div class="bg-gradient-to-br from-indigo-50 via-blue-50 to-teal-50 border-2 border-indigo-100 rounded-3xl p-5 mb-6 max-w-sm mx-auto">
+        <div class="text-xs font-extrabold text-slate-500 mb-1">النتيجة في الأسئلة التلقائية</div>
+        <div class="text-4xl sm:text-5xl font-black text-indigo-900 mb-1">
+          <span id="final-score">18</span> <span class="text-2xl text-slate-400">/</span> <span id="final-total" class="text-2xl text-slate-500">18</span>
+        </div>
+        <div id="final-percent" class="inline-block bg-emerald-100 text-emerald-800 px-3 py-0.5 rounded-full text-sm font-extrabold mb-2">
+          100%
+        </div>
+        <div id="final-stars" class="text-2xl tracking-widest">⭐⭐⭐⭐⭐</div>
+      </div>
+
+      <!-- Written Sentences Review -->
+      <div class="text-right bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-6">
+        <h3 class="text-sm sm:text-base font-black text-amber-900 mb-3 flex items-center gap-2">
+          <span>📝</span>
+          <span>جملك المكتوبة (لمراجعة الأهل/المعلم):</span>
+        </h3>
+        <div id="written-review-list" class="space-y-2.5 text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Copy Notification Toast (Inline, no alert) -->
+      <div id="copy-toast" class="hidden mb-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl px-4 py-2 text-sm font-bold">
+        ✅ تم نسخ النتيجة بنجاح! يمكنك الآن لصقها ومشاركتها.
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button
+          onclick="copyResultsSummary()"
+          class="btn-bounce flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-l from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white font-black text-base shadow-md cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>📋</span>
+          <span>نسخ النتيجة لمشاركتها</span>
+        </button>
+
+        <button
+          onclick="restartQuiz()"
+          class="btn-bounce flex-1 py-3.5 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base border border-slate-200 cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>🔄</span>
+          <span>إعادة الاختبار</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs font-semibold text-slate-400 py-4 px-4">
+    English Challenge — 365 Days. One Goal. One Family. ❤️
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. WEEK 1 VOCABULARY DATA (Exact 12 words, meanings & example sentences)
+    // =========================================================================
+    const VOCAB = [
+      { id: 1, en: "Hungry", ar: "جوعان", sentence: "I am hungry.", sentenceAr: "أنا جوعان.", blankBefore: "I am ", blankAfter: ".", blankAnswer: "Hungry", distractor: "Thirsty" },
+      { id: 2, en: "Thirsty", ar: "عطشان", sentence: "I am thirsty.", sentenceAr: "أنا عطشان.", blankBefore: "I am ", blankAfter: ".", blankAnswer: "Thirsty", distractor: "Hungry" },
+      { id: 3, en: "Water", ar: "ماء / مي", sentence: "I want water.", sentenceAr: "أنا بدي مي.", blankBefore: "I want ", blankAfter: ".", blankAnswer: "water", distractor: "sleep" },
+      { id: 4, en: "Food", ar: "طعام / أكل", sentence: "I want food.", sentenceAr: "أنا بدي أكل.", blankBefore: "I want ", blankAfter: ".", blankAnswer: "food", distractor: "door" },
+      { id: 5, en: "Sleep", ar: "ينام", sentence: "I want to sleep.", sentenceAr: "أنا بدي أنام.", blankBefore: "I want to ", blankAfter: ".", blankAnswer: "sleep", distractor: "open" },
+      { id: 6, en: "Wake up", ar: "يصحى", sentence: "Wake up!", sentenceAr: "اصحى!", blankBefore: "", blankAfter: "!", blankAnswer: "Wake up", distractor: "Close" },
+      { id: 7, en: "Open", ar: "افتح", sentence: "Open the door.", sentenceAr: "افتح الباب.", blankBefore: "", blankAfter: " the door.", blankAnswer: "Open", distractor: "Sleep" },
+      { id: 8, en: "Close", ar: "سكّر", sentence: "Close the door.", sentenceAr: "سكّر الباب.", blankBefore: "", blankAfter: " the door.", blankAnswer: "Close", distractor: "Water" },
+      { id: 9, en: "Come", ar: "تعال", sentence: "Come here.", sentenceAr: "تعال هون.", blankBefore: "", blankAfter: " here.", blankAnswer: "Come", distractor: "Food" },
+      { id: 10, en: "Wait", ar: "استنى", sentence: "Wait for me.", sentenceAr: "استناني.", blankBefore: "", blankAfter: " for me.", blankAnswer: "Wait", distractor: "Take" },
+      { id: 11, en: "Give", ar: "أعطِ", sentence: "Give me the book.", sentenceAr: "أعطيني الكتاب.", blankBefore: "", blankAfter: " me the book.", blankAnswer: "Give", distractor: "Come" },
+      { id: 12, en: "Take", ar: "خذ", sentence: "Take this.", sentenceAr: "خذ هذا.", blankBefore: "", blankAfter: " this.", blankAnswer: "Take", distractor: "Hungry" }
+    ];
+
+    // Encouraging Arabic phrases
+    const PRAISE_MSG = ["ممتاز! إجابة صحيحة 🎉", "يا بطل! أحسنت 👏", "رائع جداً! استمر ⭐", "ذكي ما شاء الله! 💪"];
+    const TRY_MSG = ["لا بأس، حاول تتذكرها! 💪", "قريبة! ركّز في المرة الجاية ✨", "الخطأ جزء من التعلم، أحسنت المحاولة 🌟"];
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    let studentName = "";
+    let soundEnabled = true;
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let writingWords = [];
+    let writtenSentences = {}; // { enWord: userText }
+    let audioCtx = null;
+
+    // =========================================================================
+    // 3. SOUND EFFECTS (Web Audio API) & SPEECH SYNTHESIS
+    // =========================================================================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "correct") {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.14, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.26);
+          });
+        } else if (type === "wrong") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "finish") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.15, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.46);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors gracefully
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = soundEnabled ? "الصوت مفعّل" : "الصوت مكتوم";
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.88; // slightly slower for kids
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore gracefully
+      }
+    }
+
+    function speakCurrentPrompt() {
+      const q = questions[currentIndex];
+      if (!q) return;
+      speakText(q.speakWord || q.prompt);
+    }
+
+    // =========================================================================
+    // 4. UTILITIES
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickDistractors(correctItem, count, field) {
+      const others = VOCAB.filter(v => v.id !== correctItem.id);
+      return shuffle(others).slice(0, count).map(v => v[field]);
+    }
+
+    // =========================================================================
+    // 5. BUILD QUIZ QUESTIONS (12 MCQ + 6 Fill-in-the-blank = 18 auto-graded)
+    // =========================================================================
+    function buildQuestions() {
+      const qList = [];
+
+      // Section 1: 12 multiple choice questions (mix of EN->AR and AR->EN)
+      const shuffledVocab = shuffle(VOCAB);
+      shuffledVocab.forEach((item, idx) => {
+        const isEnToAr = idx % 2 === 0;
+        if (isEnToAr) {
+          const options = shuffle([item.ar, ...pickDistractors(item, 3, "ar")]);
+          qList.push({
+            section: 1,
+            typeTag: "🎯 القسم 1: ما معنى هذه الكلمة؟",
+            subtitle: "اختر المعنى العربي الصحيح:",
+            prompt: item.en,
+            promptIsEn: true,
+            speakWord: item.en,
+            correct: item.ar,
+            options: options,
+            optionsAreEn: false,
+            explain: `${item.en} = ${item.ar} (${item.sentence})`
+          });
+        } else {
+          const options = shuffle([item.en, ...pickDistractors(item, 3, "en")]);
+          qList.push({
+            section: 1,
+            typeTag: "🎯 القسم 1: كيف نقولها بالإنجليزية؟",
+            subtitle: "اختر الكلمة الإنجليزية الصحيحة:",
+            prompt: item.ar,
+            promptIsEn: false,
+            speakWord: item.en,
+            correct: item.en,
+            options: options,
+            optionsAreEn: true,
+            explain: `${item.ar} = ${item.en} (${item.sentence})`
+          });
+        }
+      });
+
+      // Section 2: 6 Fill-in-the-blank sentence questions
+      const fillItems = [
+        { item: VOCAB[0], sentence: "I am ___ .", options: ["Hungry", "Open", "Book", "Come"], hint: "المعنى: أنا جوعان." },
+        { item: VOCAB[1], sentence: "I am ___ .", options: ["Thirsty", "Close", "Sleep", "Give"], hint: "المعنى: أنا عطشان." },
+        { item: VOCAB[6], sentence: "___ the door.", options: ["Open", "Water", "Hungry", "Wait"], hint: "المعنى: افتح الباب." },
+        { item: VOCAB[7], sentence: "___ the door.", options: ["Close", "Food", "Thirsty", "Take"], hint: "المعنى: سكّر الباب." },
+        { item: VOCAB[9], sentence: "___ for me.", options: ["Wait", "Sleep", "Water", "Open"], hint: "المعنى: استناني." },
+        { item: VOCAB[10], sentence: "___ me the book.", options: ["Give", "Wake up", "Hungry", "Close"], hint: "المعنى: أعطيني الكتاب." }
+      ];
+
+      shuffle(fillItems).forEach(f => {
+        qList.push({
+          section: 2,
+          typeTag: "🧩 القسم 2: أكمل الجملة",
+          subtitle: "اختر الكلمة الإنجليزية المناسبة للفراغ:",
+          prompt: f.sentence,
+          promptIsEn: true,
+          speakWord: f.item.sentence,
+          hint: f.hint,
+          correct: f.item.en,
+          options: shuffle(f.options),
+          optionsAreEn: true,
+          explain: `${f.item.sentence} — ${f.item.sentenceAr}`
+        });
+      });
+
+      return qList;
+    }
+
+    // =========================================================================
+    // 6. QUIZ FLOW
+    // =========================================================================
+    function startQuiz() {
+      studentName = document.getElementById("student-name").value.trim() || "بطل التحدي";
+      questions = buildQuestions();
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      writtenSentences = {};
+      writingWords = shuffle(VOCAB).slice(0, 3);
+
+      document.getElementById("welcome-screen").classList.add("hidden");
+      document.getElementById("results-screen").classList.add("hidden");
+      document.getElementById("writing-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      document.getElementById("progress-container").classList.remove("hidden");
+      document.getElementById("live-score-badge").classList.remove("hidden");
+      document.getElementById("live-score-badge").classList.add("flex");
+      document.getElementById("live-score-value").textContent = "0";
+
+      getAudioCtx();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      const total = questions.length;
+
+      // Update Progress
+      const pct = Math.round(((currentIndex) / total) * 100);
+      document.getElementById("progress-bar").style.width = `${Math.max(5, pct)}%`;
+      document.getElementById("progress-text").textContent = `سؤال ${currentIndex + 1} من ${total}`;
+      document.getElementById("section-label").textContent = q.section === 1 ? "القسم 1: اختر المعنى الصحيح" : "القسم 2: أكمل الجملة";
+
+      // Question tags & text
+      document.getElementById("question-type-tag").textContent = q.typeTag;
+      document.getElementById("question-counter-pill").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("prompt-subtitle").textContent = q.subtitle;
+
+      const promptEl = document.getElementById("prompt-text");
+      promptEl.textContent = q.prompt;
+      promptEl.className = q.promptIsEn
+        ? "text-3xl sm:text-4xl font-black text-indigo-900 en-font"
+        : "text-3xl sm:text-4xl font-black text-indigo-900";
+
+      // Speak button visibility (show for EN prompts or section 2)
+      const speakBtn = document.getElementById("prompt-speak-btn");
+      if (q.promptIsEn) {
+        speakBtn.classList.remove("hidden");
+      } else {
+        speakBtn.classList.add("hidden");
+      }
+
+      // Hint
+      const hintEl = document.getElementById("prompt-hint");
+      if (q.hint) {
+        hintEl.textContent = "💡 " + q.hint;
+        hintEl.classList.remove("hidden");
+      } else {
+        hintEl.classList.add("hidden");
+      }
+
+      // Reset Feedback & Next Button
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("hidden");
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.classList.add("hidden");
+
+      // Render Options
+      const optsContainer = document.getElementById("options-container");
+      optsContainer.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-bounce w-full min-h-[60px] px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 text-slate-800 font-bold text-base sm:text-lg shadow-sm cursor-pointer flex items-center justify-center gap-2";
+
+        const label = document.createElement("span");
+        label.textContent = opt;
+        if (q.optionsAreEn) label.className = "en-font text-lg sm:text-xl";
+        btn.appendChild(label);
+
+        btn.onclick = () => selectAnswer(opt, btn);
+        optsContainer.appendChild(btn);
+      });
+
+      // Animate quiz card slightly
+      const screen = document.getElementById("quiz-screen");
+      screen.classList.remove("animate-pop");
+      void screen.offsetWidth;
+      screen.classList.add("animate-pop");
+    }
+
+    function selectAnswer(selectedOpt, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const isCorrect = selectedOpt.toLowerCase() === q.correct.toLowerCase();
+      const allBtns = document.querySelectorAll("#options-container button");
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const btnText = btn.textContent.trim();
+        if (btnText.toLowerCase() === q.correct.toLowerCase()) {
+          btn.classList.remove("border-slate-200", "bg-white", "text-slate-800");
+          btn.classList.add("border-emerald-500", "bg-emerald-100", "text-emerald-900");
+        }
+      });
+
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackDetail = document.getElementById("feedback-detail");
+
+      if (isCorrect) {
+        score++;
+        document.getElementById("live-score-value").textContent = score;
+        playTone("correct");
+        feedbackBox.className = "rounded-2xl p-4 mb-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-center font-bold animate-pop";
+        feedbackTitle.textContent = PRAISE_MSG[Math.floor(Math.random() * PRAISE_MSG.length)];
+        feedbackDetail.textContent = q.explain;
+      } else {
+        playTone("wrong");
+        clickedBtn.classList.remove("border-slate-200", "bg-white", "text-slate-800");
+        clickedBtn.classList.add("border-rose-500", "bg-rose-100", "text-rose-900", "animate-shake");
+        feedbackBox.className = "rounded-2xl p-4 mb-4 border-2 border-rose-300 bg-rose-50 text-rose-900 text-center font-bold animate-pop";
+        feedbackTitle.textContent = TRY_MSG[Math.floor(Math.random() * TRY_MSG.length)];
+        feedbackDetail.textContent = `الإجابة الصحيحة: ${q.explain}`;
+      }
+
+      feedbackBox.classList.remove("hidden");
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex < questions.length - 1 ? "السؤال التالي ⬅️" : "الانتقال لتحدي كتابة الجمل ✍️";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showWritingScreen();
+      }
+    }
+
+    // =========================================================================
+    // 7. SECTION 3: WRITING CHALLENGE
+    // =========================================================================
+    function showWritingScreen() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("writing-screen").classList.remove("hidden");
+      document.getElementById("progress-bar").style.width = "95%";
+      document.getElementById("section-label").textContent = "القسم 3: تحدي تكوين الجملة";
+      document.getElementById("progress-text").textContent = "الخطوة الأخيرة!";
+
+      const container = document.getElementById("writing-cards-container");
+      container.innerHTML = "";
+
+      writingWords.forEach((wordObj, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-50 border-2 border-slate-200 rounded-2xl p-4";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-black flex items-center justify-center">${idx + 1}</span>
+              <span class="en-font text-xl font-black text-indigo-900">${wordObj.en}</span>
+              <span class="text-sm font-bold text-slate-500">(${wordObj.ar})</span>
+            </div>
+            <button type="button" onclick="speakText('${wordObj.en}')" class="btn-bounce bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">
+              🔊 نطق
+            </button>
+          </div>
+          <input
+            type="text"
+            dir="ltr"
+            data-word="${wordObj.en}"
+            placeholder="اكتب جملة تحتوي على ${wordObj.en}..."
+            oninput="handleSentenceInput(this)"
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none bg-white text-slate-800 font-semibold en-font text-left"
+          />
+          <div class="sentence-status hidden mt-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+            ✅ أحسنت! أضفت جملتك للمراجعة
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function handleSentenceInput(inputEl) {
+      const word = inputEl.getAttribute("data-word");
+      const val = inputEl.value.trim();
+      writtenSentences[word] = val;
+      const statusEl = inputEl.parentElement.querySelector(".sentence-status");
+      if (val.length >= 2) {
+        statusEl.classList.remove("hidden");
+      } else {
+        statusEl.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 8. RESULTS & CONFETTI
+    // =========================================================================
+    function finishQuiz() {
+      document.getElementById("writing-screen").classList.add("hidden");
+      document.getElementById("progress-container").classList.add("hidden");
+      document.getElementById("results-screen").classList.remove("hidden");
+      document.getElementById("copy-toast").classList.add("hidden");
+
+      const total = questions.length;
+      const pct = Math.round((score / total) * 100);
+
+      document.getElementById("final-score").textContent = score;
+      document.getElementById("final-total").textContent = total;
+      document.getElementById("final-percent").textContent = `${pct}%`;
+
+      let badgeIcon = "🌟";
+      let badgeTitle = "بطل الأسبوع!";
+      let stars = "⭐⭐⭐⭐⭐";
+
+      if (pct >= 90) {
+        badgeIcon = "🏆";
+        badgeTitle = "بطل الأسبوع!";
+        stars = "⭐⭐⭐⭐⭐";
+      } else if (pct >= 75) {
+        badgeIcon = "🌟";
+        badgeTitle = "ممتاز جداً!";
+        stars = "⭐⭐⭐⭐";
+      } else if (pct >= 50) {
+        badgeIcon = "👏";
+        badgeTitle = "أحسنت! تقدم رائع";
+        stars = "⭐⭐⭐";
+      } else {
+        badgeIcon = "💪";
+        badgeTitle = "بداية قوية! راجع وحاول مرة أخرى";
+        stars = "⭐⭐";
+      }
+
+      document.getElementById("result-badge-icon").textContent = badgeIcon;
+      document.getElementById("result-badge-title").textContent = badgeTitle;
+      document.getElementById("result-student-greeting").textContent = `أحسنت يا ${studentName}! لقد أنهيت اختبار الأسبوع الأول.`;
+      document.getElementById("final-stars").textContent = stars;
+
+      // Render Written Sentences Review
+      const reviewList = document.getElementById("written-review-list");
+      reviewList.innerHTML = "";
+      writingWords.forEach(w => {
+        const userSentence = writtenSentences[w.en] || "لم تُكتب جملة بعد";
+        const row = document.createElement("div");
+        row.className = "bg-white rounded-xl p-3 border border-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1";
+        row.innerHTML = `
+          <span class="font-bold text-indigo-800"><span class="en-font">${w.en}</span> (${w.ar}):</span>
+          <span class="ltr-block font-semibold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg">${userSentence}</span>
+        `;
+        reviewList.appendChild(row);
+      });
+
+      playTone("finish");
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 }
+      });
+      setTimeout(() => {
+        confetti({
+          particleCount: 50,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 }
+        });
+        confetti({
+          particleCount: 50,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 }
+        });
+      }, 300);
+    }
+
+    function copyResultsSummary() {
+      const total = questions.length;
+      const pct = Math.round((score / total) * 100);
+      const badgeTitle = document.getElementById("result-badge-title").textContent;
+
+      let summary = `🇬🇧 تحدي اللغة الإنجليزية - اختبار الأسبوع الأول (19–25 ديسمبر 2026)\n`;
+      summary += `👤 الاسم: ${studentName}\n`;
+      summary += `🏆 النتيجة: ${score} من ${total} (${pct}%) — ${badgeTitle}\n\n`;
+      summary += `✍️ الجمل المكتوبة للمراجعة:\n`;
+      writingWords.forEach(w => {
+        const s = writtenSentences[w.en] || "(بدون جملة)";
+        summary += `- ${w.en} (${w.ar}): ${s}\n`;
+      });
+
+      // Clipboard copy with execCommand fallback for iframes
+      const textarea = document.createElement("textarea");
+      textarea.value = summary;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        document.getElementById("copy-toast").classList.remove("hidden");
+      } catch (e) {
+        // Ignore gracefully
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function restartQuiz() {
+      document.getElementById("results-screen").classList.add("hidden");
+      document.getElementById("live-score-badge").classList.add("hidden");
+      document.getElementById("live-score-badge").classList.remove("flex");
+      document.getElementById("welcome-screen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
